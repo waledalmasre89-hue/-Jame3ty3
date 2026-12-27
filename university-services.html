@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الخدمات الطلابية | جامعتي</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="شعار جامعتي" />
+        <span>جامعتي</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="materials.html">المواد</a></li>
+        <li><a href="services.html" class="active">الخدمات</a></li>
+        <li><a href="schedules.html">الجداول</a></li>
+        <li><a href="announcements.html">الإعلانات</a></li>
+        <li><a href="nearby.html">الأماكن القريبة</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="section-title">
+      <h2>الخدمات الطلابية</h2>
+      <p>إجراءات شؤون الطلاب والتقديم الإلكتروني</p>
+    </div>
+
+    <div class="search-wrap">
+      <input type="text" id="serviceSearch" class="search-input" placeholder="ابحث عن خدمة (إفادة قيد، تظلم، مصروفات...)" onkeyup="filterCards('serviceSearch', 'servicesGrid')" />
+    </div>
+
+    <div id="servicesGrid" class="grid-4"></div>
+
+    <!-- النافذة المنبثقة للتفاصيل والتقديم -->
+    <div id="itemModal" class="modal-backdrop" onclick="closeModal(event)">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="modalTitle"></h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <p id="modalSummary" style="color:var(--muted); margin-bottom:10px;"></p>
+        <ul id="modalList" class="detail-list"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    جامعتي | منصة الخدمات التعليمية
+  </footer>
+
+  <script>
+    function renderServices() {
+      const data = getData();
+      const grid = document.getElementById("servicesGrid");
+      grid.innerHTML = data.services.map((srv, idx) => `
+        <div class="card">
+          <div>
+            <span class="badge">${srv.canApply ? "متاح التقديم أونلاين" : "إرشادات ومعلومات"}</span>
+            <h3 style="margin-top:8px;">${srv.title}</h3>
+            <p>${srv.desc}</p>
+          </div>
+          <div class="card-actions">
+            <button class="link-btn solid" onclick="viewService(${idx})">
+              ${srv.canApply ? "التفاصيل والتقديم" : "عرض الخطوات"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function viewService(index) {
+      const srv = getData().services[index];
+      const actionBtn = srv.canApply 
+        ? `<button class="link-btn solid" style="width:100%;" onclick="submitServiceRequest('${srv.title}')">تقديم طلب إلكتروني الآن</button>` 
+        : "";
+      openModal(srv.title, srv.desc, srv.details, actionBtn);
+    }
+
+    document.addEventListener("DOMContentLoaded", renderServices);
+  </script>
+</body>
+</html>

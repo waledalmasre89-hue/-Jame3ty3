@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول | جامعتي</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand"><img src="logo.png" alt="شعار جامعتي"><span>جامعتي</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="materials.html">المواد</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="schedules.html">الجداول</a></li>
+        <li><a href="announcements.html">الإعلانات</a></li>
+        <li><a href="nearby.html">الأماكن القريبة</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container" style="max-width: 460px;">
+    <div class="card">
+      <div class="section-title">
+        <h2>تسجيل الدخول</h2>
+        <p>ادخل كطالب أو كمسؤول لإدارة المنصة</p>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>نوع الحساب</label>
+          <select id="roleSelect" class="form-control">
+            <option value="student">طالب جامعي</option>
+            <option value="admin">مسؤول النظام (Admin)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الاسم / الرقم الجامعي</label>
+          <input type="text" id="usernameInput" class="form-control" placeholder="مثال: أحمد محمد أو admin" required>
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="passwordInput" class="form-control" placeholder="أدخل أي كلمة مرور للتجربة" required>
+        </div>
+        <button type="submit" class="btn" style="background: var(--primary); color: #fff; width: 100%;">دخول للمنصة</button>
+      </form>
+      <p style="font-size: 0.85rem; text-align: center; margin-top: 10px;">
+        * للعرض التجريبي: اختر "مسؤول النظام" للوصول للوحة التحكم وإضافة إعلانات ومواد جديدة.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">جامعتي | منصة الخدمات التعليمية</footer>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = document.getElementById("roleSelect").value;
+      const name = document.getElementById("usernameInput").value.trim();
+      localStorage.setItem("JAMEATY_USER", JSON.stringify({ name, role }));
+      window.location.href = role === "admin" ? "admin.html" : "index.html";
+    });
+  </script>
+</body>
+</html>

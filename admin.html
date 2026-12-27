@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة | جامعتي</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="شعار جامعتي" />
+        <span>جامعتي</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">العودة للموقع</a></li>
+        <li><a href="#" onclick="logoutUser()" style="color:#d9534f;">تسجيل خروج</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="section-title">
+      <h2>لوحة تحكم شؤون الطلاب والإدارة</h2>
+      <p>أضف أو احذف الإعلانات والمقررات الدراسية وستتحدث فوراً للطلاب</p>
+    </div>
+
+    <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+      <!-- نشر إعلان جديد -->
+      <div class="card">
+        <h3>نشر إعلان أو تنبيه جديد</h3>
+        <form onsubmit="addAnnouncement(event)">
+          <div class="form-group">
+            <label>عنوان الإعلان</label>
+            <input type="text" id="annTitle" class="form-control" required placeholder="مثال: تأجيل امتحان العملي" />
+          </div>
+          <div class="form-group">
+            <label>ملخص قصير</label>
+            <input type="text" id="annDesc" class="form-control" required placeholder="تنبيه هام لطلاب الفرقة..." />
+          </div>
+          <div class="form-group">
+            <label>التفاصيل الكاملة</label>
+            <textarea id="annDetails" class="form-control" rows="3" required placeholder="اكتب تفاصيل القرار هنا..."></textarea>
+          </div>
+          <button type="submit" class="link-btn solid" style="width:100%;">نشر الإعلان الآن</button>
+        </form>
+      </div>
+
+      <!-- إضافة مقرر جديد -->
+      <div class="card">
+        <h3>إضافة مقرر / محاضرة جديدة</h3>
+        <form onsubmit="addMaterial(event)">
+          <div class="form-group">
+            <label>الفرقة الدراسية</label>
+            <select id="matYear" class="form-control">
+              <option value="الفرقة الأولى">الفرقة الأولى</option>
+              <option value="الفرقة الثانية">الفرقة الثانية</option>
+              <option value="الفرقة الثالثة">الفرقة الثالثة</option>
+              <option value="الفرقة الرابعة">الفرقة الرابعة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>اسم المادة</label>
+            <input type="text" id="matTitle" class="form-control" required placeholder="مثال: الذكاء الاصطناعي" />
+          </div>
+          <div class="form-group">
+            <label>وصف المادة وأستاذ المقرر</label>
+            <input type="text" id="matDesc" class="form-control" required placeholder="مقدمة في الشبكات العصبية - د. أحمد" />
+          </div>
+          <button type="submit" class="link-btn solid" style="width:100%;">إضافة المادة</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- إدارة وحذف الإعلانات الحالية -->
+    <div class="card" style="margin-top: 24px;">
+      <h3>الإعلانات المنشورة حالياً (إدارة وحذف)</h3>
+      <div id="adminAnnList" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
+    </div>
+
+    <div style="text-align:center; margin-top:24px;">
+      <button class="link-btn" onclick="resetProjectData()" style="border-color:#d9534f; color:#d9534f;">
+        استعادة البيانات الافتراضية للمشروع
+      </button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    جامعتي | لوحة الإدارة
+  </footer>
+
+  <script>
+    function renderAdminAnnouncements() {
+      const data = getData();
+      const container = document.getElementById("adminAnnList");
+      if (!data.announcements.length) {
+        container.innerHTML = "<p>لا توجد إعلانات منشورة حالياً.</p>";
+        return;
+      }
+      container.innerHTML = data.announcements.map((ann, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--border); border-radius:8px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong>${ann.title}</strong> - <span style="color:var(--muted); font-size:0.9rem;">${ann.desc}</span>
+          </div>
+          <button class="link-btn" style="border-color:#d9534f; color:#d9534f; padding:4px 10px;" onclick="deleteAnnouncement(${idx})">حذف 🗑️</button>
+        </div>
+      `).join("");
+    }
+
+    function addAnnouncement(e) {
+      e.preventDefault();
+      const data = getData();
+      data.announcements.unshift({
+        title: document.getElementById("annTitle").value,
+        desc: document.getElementById("annDesc").value,
+        date: "الآن",
+        details: [document.getElementById("annDetails").value]
+      });
+      saveData(data);
+      e.target.reset();
+      renderAdminAnnouncements();
+      alert("تم نشر الإعلان بنجاح!");
+    }
+
+    function deleteAnnouncement(index) {
+      if (!confirm("هل أنت متأكد من حذف هذا الإعلان؟")) return;
+      const data = getData();
+      data.announcements.splice(index, 1);
+      saveData(data);
+      renderAdminAnnouncements();
+    }
+
+    function addMaterial(e) {
+      e.preventDefault();
+      const data = getData();
+      const year = document.getElementById("matYear").value;
+      data.materials[year].push({
+        title: document.getElementById("matTitle").value,
+        desc: document.getElementById("matDesc").value,
+        details: ["تمت إضافة المقرر حديثاً عبر لوحة الإدارة", "متاح للتحميل والمراجعة"],
+        fileUrl: "https://w3.org"
+      });
+      saveData(data);
+      e.target.reset();
+      alert("تمت إضافة المادة بنجاح!");
+    }
+
+    function resetProjectData() {
+      if (confirm("سيتم مسح أي إضافات جديدة والعودة للبيانات الأصلية، هل أنت متأكد؟")) {
+        localStorage.removeItem("JAMEATY_DB_V2");
+        location.reload();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", renderAdminAnnouncements);
+  </script>
+</body>
+</html>

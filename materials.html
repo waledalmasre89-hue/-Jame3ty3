@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المواد والمقررات | جامعتي</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand"><img src="logo.png" alt="شعار جامعتي"><span>جامعتي</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="materials.html" class="active">المواد</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="schedules.html">الجداول</a></li>
+        <li><a href="announcements.html">الإعلانات</a></li>
+        <li><a href="nearby.html">الأماكن القريبة</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="section-title">
+      <h2>المواد والمقررات</h2>
+      <p>اختر الفرقة الدراسية أو ابحث باسم المادة</p>
+    </div>
+
+    <div class="search-wrap">
+      <input type="text" id="matSearch" class="search-input" placeholder="ابحث باسم المادة..." oninput="filterCards('matSearch', 'materialsGrid')">
+    </div>
+
+    <div class="toolbar">
+      <button class="tab-btn active" onclick="renderMaterials('الفرقة الأولى')">الفرقة الأولى</button>
+      <button class="tab-btn" onclick="renderMaterials('الفرقة الثانية')">الفرقة الثانية</button>
+      <button class="tab-btn" onclick="renderMaterials('الفرقة الثالثة')">الفرقة الثالثة</button>
+      <button class="tab-btn" onclick="renderMaterials('الفرقة الرابعة')">الفرقة الرابعة</button>
+    </div>
+
+    <div id="materialsGrid" class="grid-4"></div>
+  </main>
+
+  <div id="itemModal" class="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" onclick="closeModal(event)">✕</button>
+      </div>
+      <p id="modalSummary"></p>
+      <ul id="modalList" class="detail-list"></ul>
+    </div>
+  </div>
+
+  <footer class="site-footer">جامعتي | منصة الخدمات التعليمية</footer>
+  <script src="app.js"></script>
+  <script>
+    const db = getData();
+    function renderMaterials(year) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.textContent.trim() === year));
+      const container = document.getElementById("materialsGrid");
+      const list = db.materials[year] || [];
+      container.innerHTML = list.map((m, idx) => `
+        <div class="card">
+          <div>
+            <span class="badge">${year}</span>
+            <h3 style="margin-top:8px;">${m.title}</h3>
+            <p>${m.desc}</p>
+          </div>
+          <div class="card-actions">
+            <button class="link-btn solid" onclick='openMaterialDetails("${year}", ${idx})'>التفاصيل والملخصات</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openMaterialDetails(year, idx) {
+      const m = db.materials[year][idx];
+      const btn = `<a href="${m.fileUrl || '#'}" onclick="alert('جاري تحميل ملف المحاضرات PDF...')" class="link-btn solid">تحميل المذكرة (PDF)</a>`;
+      openModal(m.title, m.desc, m.details || [], btn);
+    }
+
+    renderMaterials("الفرقة الأولى");
+  </script>
+</body>
+</html>

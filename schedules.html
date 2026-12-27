@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المواعيد والجداول | جامعتي</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand"><img src="logo.png" alt="شعار جامعتي"><span>جامعتي</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="materials.html">المواد</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="schedules.html" class="active">الجداول</a></li>
+        <li><a href="announcements.html">الإعلانات</a></li>
+        <li><a href="nearby.html">الأماكن القريبة</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="section-title">
+      <h2>المواعيد والجداول</h2>
+      <p>الخريطة الزمنية، جداول المحاضرات، ولجان الامتحانات</p>
+    </div>
+
+    <div id="schedulesGrid" class="grid-4"></div>
+  </main>
+
+  <div id="itemModal" class="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" onclick="closeModal(event)">✕</button>
+      </div>
+      <p id="modalSummary"></p>
+      <ul id="modalList" class="detail-list"></ul>
+    </div>
+  </div>
+
+  <footer class="site-footer">جامعتي | منصة الخدمات التعليمية</footer>
+  <script src="app.js"></script>
+  <script>
+    const db = getData();
+    const container = document.getElementById("schedulesGrid");
+    container.innerHTML = db.schedules.map((item, idx) => `
+      <div class="card">
+        <div>
+          <span class="badge">محدث</span>
+          <h3 style="margin-top:8px;">${item.title}</h3>
+          <p>${item.desc}</p>
+        </div>
+        <div class="card-actions">
+          <button class="link-btn solid" onclick="openSchedule(${idx})">عرض المواعيد</button>
+        </div>
+      </div>
+    `).join("");
+
+    function openSchedule(idx) {
+      const item = db.schedules[idx];
+      openModal(item.title, item.desc, item.details || []);
+    }
+  </script>
+</body>
+</html>

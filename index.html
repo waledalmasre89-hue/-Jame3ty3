@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جامعتي | منصة الخدمات التعليمية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a class="brand" href="index.html">
+        <img src="logo.png" alt="شعار جامعتي" />
+        <span>جامعتي</span>
+      </a>
+      <ul class="nav-links">
+        <li><a class="active" href="index.html">الرئيسية</a></li>
+        <li><a href="materials.html">المواد</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="schedules.html">الجداول</a></li>
+        <li><a href="announcements.html">الإعلانات</a></li>
+        <li><a href="nearby.html">الأماكن القريبة</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <img class="hero-logo" src="logo.png" alt="شعار جامعتي" />
+    <h1>أهلاً بك في جامعتي</h1>
+    <p>كل خدماتك التعليمية واليومية في مكان واحد.</p>
+    <a class="btn" href="#services">استكشف الخدمات</a>
+  </section>
+
+  <main class="container">
+    <section id="services">
+      <div class="section-title">
+        <h2>خدماتنا</h2>
+        <p>ابحث وافتح أي بند مباشرة</p>
+      </div>
+
+      <div class="search-wrap">
+        <input id="homeSearch" class="search-input" type="search" placeholder="ابحث في البنود..." oninput="filterCards('homeSearch', 'homeGrid')" />
+      </div>
+
+      <div id="homeGrid" class="grid-4">
+        <article class="card">
+          <div><h3>المواد والمقررات</h3><p>الفرق 1–4 والمحاضرات والملخصات.</p></div>
+          <div class="card-actions"><a class="link-btn solid" href="materials.html">فتح</a></div>
+        </article>
+        <article class="card">
+          <div><h3>الخدمات الطلابية</h3><p>شؤون الطلاب، المصروفات، الإفادات.</p></div>
+          <div class="card-actions"><a class="link-btn solid" href="services.html">فتح</a></div>
+        </article>
+        <article class="card">
+          <div><h3>المواعيد والجداول</h3><p>المحاضرات، الامتحانات، المواعيد.</p></div>
+          <div class="card-actions"><a class="link-btn solid" href="schedules.html">فتح</a></div>
+        </article>
+        <article class="card">
+          <div><h3>الإعلانات والتنبيهات</h3><p>الأخبار الرسمية والتنبيهات العاجلة.</p></div>
+          <div class="card-actions"><a class="link-btn solid" href="announcements.html">فتح</a></div>
+        </article>
+        <article class="card">
+          <div><span class="badge">GPS</span><h3>الأماكن القريبة</h3><p>مكتبات، تصوير، مذاكرة، مواصلات.</p></div>
+          <div class="card-actions"><a class="link-btn solid" href="nearby.html">فتح الخريطة</a></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">جامعتي | منصة الخدمات التعليمية</footer>
+  <script src="app.js"></script>
+</body>
+</html>

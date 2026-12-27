@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأماكن القريبة | جامعتي</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="شعار جامعتي" />
+        <span>جامعتي</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="materials.html">المواد</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="schedules.html">الجداول</a></li>
+        <li><a href="announcements.html">الإعلانات</a></li>
+        <li><a href="nearby.html" class="active">الأماكن القريبة</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="section-title">
+      <h2>الأماكن القريبة (GPS)</h2>
+      <p>ترتيب تلقائي للمكتبات ومراكز التصوير والمواصلات حسب موقعك الحالي</p>
+    </div>
+
+    <div class="status-box">
+      <span id="gpsStatus">اضغط «تحديد موقعي GPS» لحساب المسافة الفعلية من موقعك.</span>
+      <button class="link-btn solid" onclick="locateUser()">تحديد موقعي GPS 📍</button>
+    </div>
+
+    <div id="placesGrid" class="grid-4"></div>
+  </main>
+
+  <footer class="site-footer">
+    جامعتي | منصة الخدمات التعليمية
+  </footer>
+
+  <script>
+    function renderPlaces(userLat = null, userLng = null) {
+      const data = getData();
+      let places = [...data.nearbyPlaces];
+
+      if (userLat !== null && userLng !== null) {
+        places = places.map(p => ({
+          ...p,
+          distance: haversineKm(userLat, userLng, p.lat, p.lng)
+        })).sort((a, b) => a.distance - b.distance);
+      }
+
+      const grid = document.getElementById("placesGrid");
+      grid.innerHTML = places.map(place => `
+        <div class="card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="badge">${place.type}</span>
+              ${place.distance !== undefined ? `<span class="badge" style="background:#e8f8f0; color:#198754;">يبعد ${place.distance.toFixed(2)} كم</span>` : ""}
+            </div>
+            <h3 style="margin-top:8px;">${place.name}</h3>
+            <p>${place.desc}</p>
+          </div>
+          <div class="card-actions">
+            <a href="https://google.com{place.lat},${place.lng}" target="_blank" class="link-btn solid">
+              فتح في خرائط جوجل 🗺️
+            </a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function locateUser() {
+      const statusEl = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) {
+        statusEl.textContent = "المتصفح لا يدعم تحديد الموقع الجغرافي.";
+        return;
+      }
+      statusEl.textContent = "جاري تحديد موقعك الحالي...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          statusEl.textContent = "✅ تم تحديد موقعك بنجاح وترتيب الأماكن من الأقرب للأبعد.";
+          renderPlaces(pos.coords.latitude, pos.coords.longitude);
+        },
+        () => {
+          // في حالة رفض الإذن أو عدم وجود GPS في اللابتوب، نستخدم إحداثيات افتراضية قريبة للعرض التجريبي
+          statusEl.textContent = "⚠️ تعذر الوصول للـ GPS الفعلي، تم استخدام موقع افتراضي للجامعة للعرض التجريبي.";
+          renderPlaces(30.0085, 31.3095);
+        }
+      );
+    }
+
+    document.addEventListener("DOMContentLoaded", () => renderPlaces());
+  </script>
+</body>
+</html>
